@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For Someone Special</title>
+    <!-- Google Fonts for Modern Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Modern 2025 Dark Aesthetic & CSS Variables */
+        :root {
+            --bg-dark: #07070c;
+            --bg-card: rgba(15, 15, 28, 0.65);
+            --border-glass: rgba(255, 255, 255, 0.08);
+            --accent-pink: #ff4d8d;
+            --accent-violet: #8b5cf6;
+            --accent-glow: rgba(255, 77, 141, 0.3);
+            --text-primary: #f3f4f6;
+            --text-secondary: #9ca3af;
+            --font-display: 'Playfair Display', Georgia, serif;
+            --font-sans: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Ambient Canvas Background */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* Ambient Music Control Floating Badge */
+        .music-control {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            z-index: 100;
+            background: var(--bg-card);
+            border: 1px solid var(--border-glass);
+            backdrop-filter: blur(12px);
+            padding: 10px 16px;
+            border-radius: 30px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            transition: all 0.3s ease;
+        }
+
+        .music-control:hover {
+            border-color: var(--accent-pink);
+            color: var(--text-primary);
+            box-shadow: 0 0 15px var(--accent-glow);
+        }
+
+        .music-wave {
+            display: flex;
+            gap: 3px;
+            align-items: flex-end;
+            height: 12px;
+        }
+
+        .music-bar {
+            width: 2px;
+            height: 3px;
+            background: var(--accent-pink);
+            border-radius: 1px;
+            animation: bounce 1s infinite alternate;
+            animation-play-state: paused;
+        }
+
+        .music-control.playing .music-bar {
+            animation-play-state: running;
+        }
+
+        .music-bar:nth-child(2) { animation-delay: 0.2s; }
+        .music-bar:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes bounce {
+            0% { height: 3px; }
+            100% { height: 12px; }
+        }
+
+        /* Container & Glass Panels */
+        .app-container {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 650px;
+            padding: 24px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .glass-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            width: 100%;
+            display: none;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .glass-card.active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Typography Styles */
+        h1, h2 {
+            font-family: var(--font-display);
+            font-weight: 500;
+            letter-spacing: -0.02em;
+            margin-bottom: 16px;
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #fff, #999);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .accent-text {
+            background: linear-gradient(135deg, var(--accent-pink), var(--accent-violet));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 600;
+        }
+
+        p {
+            font-size: 1rem;
+            line-height: 1.6;
+            color: var(--text-secondary);
+            margin-bottom: 24px;
+        }
+
+        /* Interactive Buttons */
+        .btn {
+            background: linear-gradient(135deg, var(--accent-pink), var(--accent-violet));
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            font-family: var(--font-sans);
+            font-weight: 500;
+            font-size: 0.95rem;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            overflow: hidden;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 8px 24px var(--accent-glow);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(255, 77, 141, 0.5);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        /* Stage 1: The Gateway Node */
+        .gateway-orb {
+            width: 100px;
+            height: 100px;
+            background: radial-gradient(circle, var(--accent-pink) 0%, var(--accent-violet) 100%);
+            border-radius: 50%;
+            margin: 0 auto 32px auto;
+            position: relative;
+            cursor: pointer;
+            box-shadow: 0 0 40px var(--accent-glow);
+        }
+
+        .gateway-orb::after {
+            content: '';
+            position: absolute;
+            top: -10px; left: -10px; right: -10px; bottom: -10px;
+            border: 1px solid var(--accent-pink);
+            border-radius: 50%;
+            opacity: 0.5;
+            animation: pulse-ring 2s infinite cubic-bezier(0.215, 0.610, 0.355, 1);
+        }
+
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 0.8; }
+            50% { transform: scale(1.15); opacity: 0.2; }
+            100% { transform: scale(1.3); opacity: 0; }
+        }
+
+        /* Stage 2: Memory Constellations */
+        .card-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin: 24px 0;
+            text-align: left;
+        }
+
+        .memory-node {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-glass);
+            border-radius: 16px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.4s ease;
+        }
+
+        .memory-node:hover {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: var(--accent-pink);
+            transform: scale(1.02);
+        }
+
+        .node-icon {
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+        }
+
+        .node-title {
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .node-desc {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        /* Stage 3: Dynamic Wishing Well (Interactive Wishes) */
+        .wish-container {
+            min-height: 150px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 20px 0;
+        }
+
+        .wish-bubble {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-glass);
+            padding: 24px;
+            border-radius: 16px;
+            font-family: var(--font-display);
+            font-style: italic;
+            font-size: 1.15rem;
+            color: var(--text-primary);
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* Stage 4: Interactive Virtual Cake */
+        .cake-container {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            margin: 32px auto;
+            cursor: pointer;
+        }
+
+        .cake-svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Interactive Candle Flame styling */
+        .flame {
+            fill: #ff9d00;
+            animation: flicker 0.6s infinite ease-in-out alternate;
+            transform-origin: center bottom;
+        }
+
+        .flame-glow {
+            fill: rgba(255, 157, 0, 0.3);
+            filter: blur(4px);
+            animation: flicker-glow 0.6s infinite ease-in-out alternate;
+            transform-origin: center bottom;
+        }
+
+        @keyframes flicker {
+            0% { transform: scale(1) rotate(-1deg); }
+            100% { transform: scale(1.1) rotate(1.5deg); }
+        }
+
+        @keyframes flicker-glow {
+            0% { opacity: 0.6; }
+            100% { opacity: 1; }
+        }
+
+        .cake-container.blown-out .flame,
+        .cake-container.blown-out .flame-glow {
+            display: none !important;
+        }
+
+        /* Stage 5: The Letter Reveal */
+        .letter-wrap {
+            max-height: 300px;
+            overflow-y: auto;
+            padding-right: 8px;
+            text-align: left;
+            margin: 24px 0;
+        }
+
+        .letter-wrap::-webkit-scrollbar {
+            width: 4px;
+        }
+        .letter-wrap::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.02);
+        }
+        .letter-wrap::-webkit-scrollbar-thumb {
+            background: var(--accent-pink);
+            border-radius: 2px;
+        }
+
+        .letter-p {
+            font-size: 0.95rem;
+            line-height: 1.7;
+            margin-bottom: 16px;
+            color: var(--text-primary);
+        }
+
+        .letter-signature {
+            font-family: var(--font-display);
+            font-size: 1.25rem;
+            font-style: italic;
+            margin-top: 24px;
+            text-align: right;
+            background: linear-gradient(135deg, var(--accent-pink), var(--accent-violet));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Progress Dots */
+        .timeline-indicator {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 32px;
+        }
+
+        .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.15);
+            transition: all 0.3s ease;
+        }
+
+        .dot.active {
+            background-color: var(--accent-pink);
+            transform: scale(1.3);
+            box-shadow: 0 0 10px var(--accent-glow);
+        }
+
+        /* Utility helper */
+        .hidden-element {
+            display: none;
+        }
+
+        /* Mobile Adjustments */
+        @media (max-width: 640px) {
+            .glass-card {
+                padding: 24px 16px;
+            }
+            .card-grid {
+                grid-template-columns: 1fr;
+            }
+            h1 { font-size: 1.75rem; }
+            h2 { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Ambient Canvas Layer -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Interactive Synth Control -->
+    <div class="music-control" id="musicToggle">
+        <div class="music-wave">
+            <div class="music-bar"></div>
+            <div class="music-bar"></div>
+            <div class="music-bar"></div>
+        </div>
+        <span id="musicText">Enable Atmosphere</span>
+    </div>
+
+    <!-- Main Container -->
+    <div class="app-container">
+
+        <!-- Stage 1: The Gateway -->
+        <div class="glass-card active" id="stage-1">
+            <div class="gateway-orb" id="enterBtn"></div>
+            <h1 class="gradient-text">A Space Curated For You</h1>
+            <p>Every year, the universe aligns to celebrate one specific date. We designed a small, quiet space to reflect that light. Whenever you are ready, enter.</p>
+            <button class="btn" id="gatewayBtn">Begin Journey</button>
+        </div>
+
+        <!-- Stage 2: Memory Constellations -->
+        <div class="glass-card" id="stage-2">
+            <h2 class="gradient-text">Our Shared Constellations</h2>
+            <p>Through every shift in time and space, there are beautiful moments that we carry with us. Select a star node below to illuminate a dynamic memory:</p>
+            
+            <div class="card-grid">
+                <div class="memory-node" data-memory="Remembering the silent nights where laughter seemed to fill every empty corner of the atmosphere.">
+                    <div class="node-icon">✨</div>
+                    <div class="node-title">Infinite Laughter</div>
+                    <div class="node-desc">Under night skies...</div>
+                </div>
+                <div class="memory-node" data-memory="The unexpected pathways we crossed, turning simple conversations into beautiful milestones.">
+                    <div class="node-icon">💫</div>
+                    <div class="node-title">Serendipitous Turns</div>
+                    <div class="node-desc">Our shared paths...</div>
+                </div>
+                <div class="memory-node" data-memory="No matter the distance or quiet moments, your constant presence is a guiding force in my life.">
+                    <div class="node-icon">☄️</div>
+                    <div class="node-title">The Constant</div>
+                    <div class="node-desc">Reliable and warm...</div>
+                </div>
+                <div class="memory-node" data-memory="Looking forward to the unwritten chapters, filled with more discoveries, smiles, and adventures.">
+                    <div class="node-icon">🌌</div>
+                    <div class="node-title">Future Horizons</div>
+                    <div class="node-desc">The best is ahead...</div>
+                </div>
+            </div>
+
+            <div style="min-height: 40px; margin-top: 10px;">
+                <p id="memory-output" style="font-style: italic; color: var(--accent-pink); font-size: 0.95rem;"></p>
+            </div>
+
+            <button class="btn" id="toStage3" style="margin-top: 16px;">Next Phase</button>
+            
+            <div class="timeline-indicator">
+                <div class="dot active"></div>
+                <div class="dot"></div>
+                <div class="dot"></div>
+                <div class="dot"></div>
+            </div>
+        </div>
+
+        <!-- Stage 3: The Wishing Well -->
+        <div class="glass-card" id="stage-3">
+            <h2 class="gradient-text">The Virtual Wishing Well</h2>
+            <p>Tap the core to release heartfelt birthday intentions tailored specifically for this milestone.</p>
+            
+            <div class="wish-container">
+                <div class="wish-bubble" id="wishDisplay">Click the button below to draw an intention...</div>
+            </div>
+
+            <button class="btn" id="drawWishBtn" style="background: rgba(255,255,255,0.05); color: #fff; border: 1px solid var(--border-glass); box-shadow: none; margin-bottom: 16px;">
+                ✨ Release a Wish
+            </button>
+            <br>
+            <button class="btn" id="toStage4">Proceed to the Center</button>
+
+            <div class="timeline-indicator">
+                <div class="dot active"></div>
+                <div class="dot active"></div>
+                <div class="dot"></div>
+                <div class="dot"></div>
+            </div>
+        </div>
+
+        <!-- Stage 4: Interactive Virtual Cake -->
+        <div class="glass-card" id="stage-4">
+            <h2 class="gradient-text">Make a Wish</h2>
+            <p>A simple gesture for a significant milestone. Take a moment to think of a wish, then tap the candles to blow them out.</p>
+
+            <div class="cake-container" id="interactiveCake">
+                <!-- Inline SVG Cake with customizable details -->
+                <svg class="cake-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Base Stand -->
+                    <rect x="30" y="165" width="140" height="10" rx="5" fill="#1e1e30" />
+                    <path d="M70,175 L130,175 L120,190 L80,190 Z" fill="#151522" />
+                    
+                    <!-- Cake Layer 1 (Bottom) -->
+                    <rect x="40" y="115" width="120" height="50" rx="6" fill="#1a1a2e" stroke="rgba(255,255,255,0.05)" stroke-width="2"/>
+                    <!-- Decorative Frosting Base -->
+                    <path d="M40,130 Q50,138 60,130 Q70,122 80,130 Q90,138 100,130 Q110,122 120,130 Q130,138 140,130 Q150,122 160,130 L160,115 L40,115 Z" fill="#ff4d8d" opacity="0.85" />
+                    
+                    <!-- Cake Layer 2 (Top) -->
+                    <rect x="55" y="75" width="90" height="40" rx="6" fill="#251b35" stroke="rgba(255,255,255,0.05)" stroke-width="2" />
+                    <!-- Decorative Frosting Top -->
+                    <path d="M55,85 Q65,92 75,85 Q85,78 95,85 Q105,92 115,85 Q125,78 135,85 Q145,92 145,85 L145,75 L55,75 Z" fill="#8b5cf6" opacity="0.85" />
+                    
+                    <!-- Candles -->
+                    <!-- Candle 1 -->
+                    <rect x="75" y="45" width="6" height="30" rx="2" fill="#58a6ff" />
+                    <line x1="78" y1="45" x2="78" y2="40" stroke="#fff" stroke-width="2" />
+                    <!-- Flame 1 -->
+                    <path class="flame" d="M78,25 C75,32 75,38 78,41 C81,38 81,32 78,25 Z" />
+                    <path class="flame-glow" d="M78,20 C71,30 71,40 78,44 C85,40 85,30 78,20 Z" />
+
+                    <!-- Candle 2 -->
+                    <rect x="115" y="45" width="6" height="30" rx="2" fill="#58a6ff" />
+                    <line x1="118" y1="45" x2="118" y2="40" stroke="#fff" stroke-width="2" />
+                    <!-- Flame 2 -->
+                    <path class="flame" d="M118,25 C115,32 115,38 118,41 C121,38 121,32 118,25 Z" />
+                    <path class="flame-glow" d="M118,20 C111,30 111,40 118,44 C125,40 125,30 118,20 Z" />
+                </svg>
+            </div>
+
+            <p id="cakeStatus" style="font-weight: 500; color: var(--accent-pink);">Tap the candles to blow them out!</p>
+
+            <button class="btn hidden-element" id="toStage5">Reveal Message</button>
+
+            <div class="timeline-indicator">
+                <div class="dot active"></div>
+                <div class="dot active"></div>
+                <div class="dot active"></div>
+                <div class="dot"></div>
+            </div>
+        </div>
+
+        <!-- Stage 5: The Letter Reveal -->
+        <div class="glass-card" id="stage-5">
+            <h2 class="gradient-text">Happy Birthday</h2>
+            <p>To someone incredibly special,</p>
+
+            <div class="letter-wrap">
+                <p class="letter-p">
+                    Today marks another spectacular cycle around the sun. I wanted to build this clean, quiet sanctuary just to say how much of an impact you make simply by being you. 
+                </p>
+                <p class="letter-p">
+                    Your energy is bright, your laugh is comforting, and navigating life becomes noticeably sweeter knowing you are in it. No matter how busy or noisy the world outside gets, I hope you carry a sense of peace, clarity, and deep joy throughout this coming year.
+                </p>
+                <p class="letter-p">
+                    May every path you explore lead to growth, every question find an exciting answer, and every dream you thought was too distant pull slightly closer to reality. 
+                </p>
+                <p class="letter-p">
+                    You deserve the universe. Happy Birthday.
+                </p>
+                <div class="letter-signature">With Warmth & Celebration,</div>
+            </div>
+
+            <button class="btn" id="restartBtn" style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-glass); color: var(--text-secondary); box-shadow: none;">
+                Restart Journey
+            </button>
+
+            <div class="timeline-indicator">
+                <div class="dot active"></div>
+                <div class="dot active"></div>
+                <div class="dot active"></div>
+                <div class="dot active"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        /**************************************************************
+         * Part 1: Ambient Canvas Starfield Background
+         **************************************************************/
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+
+        let particles = [];
+        const maxParticles = 80;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor() {
+                this.reset();
+            }
+
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2.5 + 0.5;
+                this.speedX = Math.random() * 0.2 - 0.1;
+                this.speedY = Math.random() * -0.4 - 0.1; // Move slowly upwards
+                this.opacity = Math.random() * 0.5 + 0.2;
+                this.color = Math.random() > 0.6 ? '#ff4d8d' : '#8b5cf6';
+            }
+
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+
+                // Fade slowly
+                if (this.y < 0 || this.opacity <= 0) {
+                    this.reset();
+                    this.y = canvas.height;
+                }
+            }
+
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.opacity;
+                ctx.shadowBlur = 8;
+                ctx.shadowColor = this.color;
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        // Initialize particles
+        for (let i = 0; i < maxParticles; i++) {
+            particles.push(new Particle());
+        }
+
+        // Custom Confetti Engine
+        let confettiArray = [];
+        class Confetti {
+            constructor() {
+                this.x = canvas.width / 2;
+                this.y = canvas.height / 2 + 100;
+                this.size = Math.random() * 6 + 4;
+                this.speedX = Math.random() * 10 - 5;
+                this.speedY = Math.random() * -15 - 5;
+                this.gravity = 0.25;
+                this.color = `hsl(${Math.random() * 360}, 85%, 65%)`;
+                this.rotation = Math.random() * 360;
+                this.rotationSpeed = Math.random() * 10 - 5;
+                this.opacity = 1;
+            }
+
+            update() {
+                this.speedY += this.gravity;
+                this.x += this.speedX;
+                this.y += this.speedY;
+                this.rotation += this.rotationSpeed;
+                this.opacity -= 0.015;
+            }
+
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate((this.rotation * Math.PI) / 180);
+                ctx.globalAlpha = this.opacity;
+                ctx.fillStyle = this.color;
+                ctx.fillRect(-this.size / 2, -this.size / 2, this.size, this.size);
+                ctx.restore();
+            }
+        }
+
+        function triggerConfetti() {
+            for (let i = 0; i < 150; i++) {
+                confettiArray.push(new Confetti());
+            }
+        }
+
+        // Animation Loop
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Draw Background Stars
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+
+            // Draw Confetti
+            for (let i = confettiArray.length - 1; i >= 0; i--) {
+                confettiArray[i].update();
+                confettiArray[i].draw();
+                if (confettiArray[i].opacity <= 0 || confettiArray[i].y > canvas.height) {
+                    confettiArray.splice(i, 1);
+                }
+            }
+
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+
+        /**************************************************************
+         * Part 2: Interactive Ambient Synthesizer (Web Audio API)
+         **************************************************************/
+        let audioCtx = null;
+        let isPlaying = false;
+        let synthInterval = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        // Plays a beautiful, soft, dream-like ambient sweep
+        function playTone(freq, duration, type = 'triangle') {
+            if (!audioCtx) return;
+            
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            const filter = audioCtx.createBiquadFilter();
+
+            osc.type = type;
+            osc.frequency.value = freq;
+
+            // Lowpass filter for absolute warmth
+            filter.type = 'lowpass';
+            filter.frequency.value = 800;
+
+            gain.gain.setValueAtTime(0, audioCtx.currentTime);
+            gain.gain.linearRampToValueAtTime(0.08, audioCtx.currentTime + 1.5); // Slow attack
+            gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration); // Long release
+
+            osc.connect(filter);
+            filter.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        // Chords: G-Major9 -> E-Minor9 -> C-Major9 -> D-Sub4 (Soft ambient patterns)
+        const chordProgressions = [
+            [196.00, 246.94, 293.66, 392.00], // G, B, D, G
+            [164.81, 196.00, 246.94, 329.63], // E, G, B, E
+            [130.81, 164.81, 196.00, 261.63], // C, E, G, C
+            [146.83, 220.00, 293.66, 349.23]  // D, A, D, F
+        ];
+        let currentChordIdx = 0;
+
+        function runAmbientLoop() {
+            if (!isPlaying) return;
+            
+            const chord = chordProgressions[currentChordIdx];
+            chord.forEach((freq, idx) => {
+                // Arpeggiates the chord notes with clean offsets
+                setTimeout(() => {
+                    if (isPlaying) {
+                        playTone(freq, 6, 'triangle');
+                    }
+                }, idx * 1200);
+            });
+
+            currentChordIdx = (currentChordIdx + 1) % chordProgressions.length;
+            synthInterval = setTimeout(runAmbientLoop, 6000);
+        }
+
+        const musicToggle = document.getElementById('musicToggle');
+        const musicText = document.getElementById('musicText');
+
+        function toggleAtmosphere() {
+            initAudio();
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+
+            if (!isPlaying) {
+                isPlaying = true;
+                musicToggle.classList.add('playing');
+                musicText.innerText = "Atmosphere On";
+                runAmbientLoop();
+            } else {
+                isPlaying = false;
+                musicToggle.classList.remove('playing');
+                musicText.innerText = "Enable Atmosphere";
+                clearTimeout(synthInterval);
+            }
+        }
+
+        musicToggle.addEventListener('click', toggleAtmosphere);
+
+
+        /**************************************************************
+         * Part 3: Emotional Narrative Control & Navigation
+         **************************************************************/
+        const stages = [
+            document.getElementById('stage-1'),
+            document.getElementById('stage-2'),
+            document.getElementById('stage-3'),
+            document.getElementById('stage-4'),
+            document.getElementById('stage-5')
+        ];
+
+        function transitionToStage(stageIndex) {
+            // Fade out current active
+            const activeStage = document.querySelector('.glass-card.active');
+            if (activeStage) {
+                activeStage.style.opacity = '0';
+                activeStage.style.transform = 'translateY(-10px)';
+                setTimeout(() => {
+                    activeStage.classList.remove('active');
+                    
+                    // Fade in new stage
+                    const targetStage = stages[stageIndex - 1];
+                    targetStage.classList.add('active');
+                    // Small delay to trigger hardware transition cleanly
+                    setTimeout(() => {
+                        targetStage.style.opacity = '1';
+                        targetStage.style.transform = 'translateY(0)';
+                    }, 50);
+                }, 400);
+            }
+        }
+
+        // Stage 1 Interactivity
+        document.getElementById('gatewayBtn').addEventListener('click', () => {
+            // Start atmosphere automatically if not already started (subject to user action gesture bypass)
+            if (!isPlaying) toggleAtmosphere();
+            transitionToStage(2);
+        });
+        document.getElementById('enterBtn').addEventListener('click', () => {
+            if (!isPlaying) toggleAtmosphere();
+            transitionToStage(2);
+        });
+
+        // Stage 2 Interactivity (Memories)
+        const memoryNodes = document.querySelectorAll('.memory-node');
+        const memoryOutput = document.getElementById('memory-output');
+
+        memoryNodes.forEach(node => {
+            node.addEventListener('click', () => {
+                const message = node.getAttribute('data-memory');
+                memoryOutput.innerText = message;
+                // Soft chime feedback sound
+                playTone(440, 1.5, 'sine');
+            });
+        });
+
+        document.getElementById('toStage3').addEventListener('click', () => {
+            transitionToStage(3);
+        });
+
+        // Stage 3 Interactivity (Wishing Well)
+        const wishes = [
+            "May your days be packed with moments that make your heart skip a beat with simple gratitude.",
+            "May you find absolute clarity and determination in whichever direction you choose to direct your thoughts.",
+            "I wish you deep, unshakeable peace in quiet moments and infectious energy in your loud ones.",
+            "May the people around you reflect the absolute warmth and kindness you throw into the universe every day.",
+            "I wish for your resilience to turn every challenge into a dazzling badge of experience and growth."
+        ];
+        let remainingWishes = [...wishes];
+
+        const drawWishBtn = document.getElementById('drawWishBtn');
+        const wishDisplay = document.getElementById('wishDisplay');
+
+        drawWishBtn.addEventListener('click', () => {
+            if (remainingWishes.length === 0) {
+                remainingWishes = [...wishes];
+            }
+            const randomIndex = Math.floor(Math.random() * remainingWishes.length);
+            const selectedWish = remainingWishes.splice(randomIndex, 1)[0];
+            
+            wishDisplay.style.opacity = '0';
+            setTimeout(() => {
+                wishDisplay.innerText = selectedWish;
+                wishDisplay.style.opacity = '1';
+            }, 250);
+
+            // Play delicate fairy sweep chime
+            playTone(523.25, 1.0, 'sine');
+            setTimeout(() => playTone(659.25, 1.0, 'sine'), 100);
+            setTimeout(() => playTone(783.99, 1.5, 'sine'), 200);
+        });
+
+        document.getElementById('toStage4').addEventListener('click', () => {
+            transitionToStage(4);
+        });
+
+        // Stage 4 Interactivity (Virtual Cake & Candles)
+        const cake = document.getElementById('interactiveCake');
+        const cakeStatus = document.getElementById('cakeStatus');
+        const revealBtn = document.getElementById('toStage5');
+
+        cake.addEventListener('click', () => {
+            if (!cake.classList.contains('blown-out')) {
+                cake.classList.add('blown-out');
+                cakeStatus.innerText = "Your wish is safely locked into the code of the universe.";
+                cakeStatus.style.color = 'var(--text-secondary)';
+                
+                // Trigger visual feedback (Confetti)
+                triggerConfetti();
+
+                // Play synth wind-down & celebratory chords
+                playTone(523.25, 3.0, 'triangle');
+                playTone(659.25, 3.0, 'triangle');
+                playTone(987.77, 4.0, 'sine');
+
+                // Expose next action
+                revealBtn.classList.remove('hidden-element');
+            }
+        });
+
+        revealBtn.addEventListener('click', () => {
+            transitionToStage(5);
+        });
+
+        // Stage 5 Interactivity (Reset)
+        document.getElementById('restartBtn').addEventListener('click', () => {
+            // Reset cake states
+            cake.classList.remove('blown-out');
+            cakeStatus.innerText = "Tap the candles to blow them out!";
+            cakeStatus.style.color = 'var(--accent-pink)';
+            revealBtn.classList.add('hidden-element');
+            
+            // Reset output text
+            memoryOutput.innerText = "";
+            wishDisplay.innerText = "Click the button below to draw an intention...";
+            
+            transitionToStage(1);
+        });
+    </script>
+</body>
+</html>
